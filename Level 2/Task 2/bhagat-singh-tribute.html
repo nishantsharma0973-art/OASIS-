@@ -1,0 +1,951 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Bhagat Singh — Shaheed-e-Azam</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=Crimson+Pro:ital,wght@0,300;0,400;0,600;1,300;1,400&family=IM+Fell+English:ital@0;1&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --crimson:   #8B1A1A;
+      --saffron:   #D4840A;
+      --saffron-lt:#E8A020;
+      --ivory:     #F5F0E4;
+      --ivory-dk:  #EDE5D0;
+      --gunmetal:  #1C1A2E;
+      --ink:       #2A2318;
+      --ash:       #6B7280;
+      --gold:      #B8860B;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--ivory);
+      color: var(--ink);
+      font-family: 'Crimson Pro', Georgia, serif;
+      font-size: 18px;
+      line-height: 1.75;
+      overflow-x: hidden;
+    }
+
+    /* ── PARTICLES ── */
+    #particles-canvas {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.35;
+    }
+
+    /* ── HERO ── */
+    .hero {
+      background: var(--gunmetal);
+      color: var(--ivory);
+      position: relative;
+      overflow: hidden;
+      padding: 0;
+      perspective: 1000px;
+    }
+
+    .hero::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background:
+        repeating-linear-gradient(0deg, transparent, transparent 28px, rgba(255,255,255,0.03) 28px, rgba(255,255,255,0.03) 29px),
+        repeating-linear-gradient(90deg, transparent, transparent 28px, rgba(255,255,255,0.02) 28px, rgba(255,255,255,0.02) 29px);
+      pointer-events: none;
+    }
+
+    /* Radial glow behind portrait */
+    .hero::after {
+      content: '';
+      position: absolute;
+      top: 50%; right: 80px;
+      transform: translateY(-50%);
+      width: 420px; height: 420px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(212,132,10,0.18) 0%, transparent 70%);
+      animation: pulse-glow 4s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    @keyframes pulse-glow {
+      0%, 100% { opacity: 0.6; transform: translateY(-50%) scale(1); }
+      50% { opacity: 1; transform: translateY(-50%) scale(1.08); }
+    }
+
+    .hero-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 80px 32px 60px;
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      gap: 60px;
+    }
+
+    .hero-text { flex: 1; min-width: 0; }
+
+    /* ── PORTRAIT CONTAINER ── */
+    .portrait-wrap {
+      flex-shrink: 0;
+      width: 320px;
+      position: relative;
+      animation: float-portrait 6s ease-in-out infinite;
+    }
+
+    @keyframes float-portrait {
+      0%, 100% { transform: translateY(0px) rotateY(0deg); }
+      25% { transform: translateY(-10px) rotateY(2deg); }
+      75% { transform: translateY(5px) rotateY(-2deg); }
+    }
+
+    .portrait-frame {
+      position: relative;
+      width: 300px;
+      height: 380px;
+      margin: 0 auto;
+      filter: drop-shadow(0 20px 60px rgba(0,0,0,0.7));
+    }
+
+    .portrait-photo {
+      width: 300px;
+      height: 380px;
+      object-fit: cover;
+      object-position: center top;
+      border-radius: 8px;
+      display: block;
+      filter: sepia(15%) contrast(1.05) brightness(0.97);
+      transition: filter 0.4s ease;
+    }
+
+    .portrait-photo:hover {
+      filter: sepia(0%) contrast(1.1) brightness(1.02);
+    }
+
+    /* Corner ornaments overlay */
+    .portrait-corners {
+      position: absolute;
+      inset: 0;
+      border-radius: 8px;
+      pointer-events: none;
+      background:
+        linear-gradient(to bottom, rgba(28,26,46,0.35) 0%, transparent 30%, transparent 70%, rgba(28,26,46,0.5) 100%);
+    }
+
+    .portrait-corners::before,
+    .portrait-corners::after {
+      content: '';
+      position: absolute;
+      width: 24px; height: 24px;
+      border-color: rgba(212,132,10,0.7);
+      border-style: solid;
+    }
+    .portrait-corners::before {
+      top: 8px; left: 8px;
+      border-width: 2px 0 0 2px;
+    }
+    .portrait-corners::after {
+      bottom: 8px; right: 8px;
+      border-width: 0 2px 2px 0;
+    }
+
+    /* Animated ring around portrait */
+    .portrait-ring {
+      position: absolute;
+      inset: -16px;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      background: conic-gradient(from 0deg, var(--saffron), var(--crimson), transparent, var(--saffron)) border-box;
+      -webkit-mask: linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: destination-out;
+      mask-composite: exclude;
+      animation: spin-ring 8s linear infinite;
+      border-radius: 12px;
+      inset: -10px;
+    }
+
+    @keyframes spin-ring {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .portrait-caption {
+      text-align: center;
+      margin-top: 16px;
+      font-family: 'Crimson Pro', serif;
+      font-size: 12px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--saffron-lt);
+      opacity: 0.75;
+    }
+
+    .hero-eyebrow {
+      font-family: 'Crimson Pro', serif;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--saffron-lt);
+      margin-bottom: 28px;
+      animation: fade-up 0.8s ease both;
+    }
+
+    .hero-name {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(56px, 8vw, 100px);
+      font-weight: 900;
+      line-height: 0.92;
+      letter-spacing: -0.02em;
+      color: var(--ivory);
+      animation: fade-up 0.9s ease 0.1s both;
+    }
+
+    .hero-name span {
+      display: block;
+      color: var(--saffron-lt);
+      font-style: italic;
+    }
+
+    .hero-tagline {
+      margin-top: 32px;
+      font-family: 'IM Fell English', serif;
+      font-style: italic;
+      font-size: 20px;
+      color: rgba(245,240,228,0.72);
+      max-width: 500px;
+      border-left: 3px solid var(--crimson);
+      padding-left: 20px;
+      animation: fade-up 1s ease 0.2s both;
+    }
+
+    .hero-dates {
+      margin-top: 40px;
+      font-size: 13px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--ash);
+      animation: fade-up 1s ease 0.3s both;
+    }
+
+    @keyframes fade-up {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* torn paper divider */
+    .torn {
+      width: 100%;
+      height: 60px;
+      background: var(--gunmetal);
+      -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 60' preserveAspectRatio='none'%3E%3Cpath d='M0 0 L1200 0 L1200 25 Q1150 45 1100 28 Q1050 12 1000 32 Q950 50 900 30 Q850 12 800 38 Q750 55 700 33 Q650 14 600 40 Q550 58 500 30 Q450 8 400 35 Q350 55 300 28 Q250 5 200 38 Q150 58 100 25 Q50 5 0 35 Z' fill='%231C1A2E'/%3E%3C/svg%3E");
+      mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 60' preserveAspectRatio='none'%3E%3Cpath d='M0 0 L1200 0 L1200 25 Q1150 45 1100 28 Q1050 12 1000 32 Q950 50 900 30 Q850 12 800 38 Q750 55 700 33 Q650 14 600 40 Q550 58 500 30 Q450 8 400 35 Q350 55 300 28 Q250 5 200 38 Q150 58 100 25 Q50 5 0 35 Z' fill='%231C1A2E'/%3E%3C/svg%3E");
+      -webkit-mask-size: 100% 100%;
+      mask-size: 100% 100%;
+      margin-bottom: -2px;
+      flex-shrink: 0;
+    }
+
+    .torn-up {
+      background: var(--ivory);
+      -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 60' preserveAspectRatio='none'%3E%3Cpath d='M0 60 L1200 60 L1200 35 Q1150 15 1100 32 Q1050 48 1000 28 Q950 10 900 30 Q850 48 800 22 Q750 5 700 27 Q650 46 600 20 Q550 2 500 30 Q450 52 400 25 Q350 5 300 32 Q250 55 200 22 Q150 2 100 35 Q50 55 0 25 Z' fill='%23F5F0E4'/%3E%3C/svg%3E");
+      mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 60' preserveAspectRatio='none'%3E%3Cpath d='M0 60 L1200 60 L1200 35 Q1150 15 1100 32 Q1050 48 1000 28 Q950 10 900 30 Q850 48 800 22 Q750 5 700 27 Q650 46 600 20 Q550 2 500 30 Q450 52 400 25 Q350 5 300 32 Q250 55 200 22 Q150 2 100 35 Q50 55 0 25 Z' fill='%23F5F0E4'/%3E%3C/svg%3E");
+      -webkit-mask-size: 100% 100%;
+      mask-size: 100% 100%;
+      margin-top: -2px;
+    }
+
+    /* ── SECTIONS ── */
+    .section {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 64px 32px;
+    }
+
+    .section-label {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: var(--saffron);
+      margin-bottom: 12px;
+    }
+
+    .section h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(28px, 5vw, 42px);
+      font-weight: 700;
+      line-height: 1.15;
+      color: var(--gunmetal);
+      margin-bottom: 24px;
+    }
+
+    .section h2 em {
+      font-style: italic;
+      color: var(--crimson);
+    }
+
+    .section p {
+      font-size: 19px;
+      line-height: 1.8;
+      color: #3A3020;
+      margin-bottom: 18px;
+    }
+
+    /* ── SCROLL REVEAL ── */
+    .reveal {
+      opacity: 0;
+      transform: translateY(40px);
+      transition: opacity 0.8s ease, transform 0.8s ease;
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ── 3D QUOTE BLOCK ── */
+    .quote-block {
+      background: var(--gunmetal);
+      color: var(--ivory);
+      padding: 80px 32px;
+      position: relative;
+      transform-style: preserve-3d;
+      perspective: 800px;
+    }
+
+    .quote-block::before {
+      content: '"';
+      font-family: 'Playfair Display', serif;
+      font-size: 220px;
+      line-height: 1;
+      color: var(--crimson);
+      opacity: 0.25;
+      position: absolute;
+      top: 0;
+      left: 24px;
+    }
+
+    .quote-inner {
+      max-width: 760px;
+      margin: 0 auto;
+      position: relative;
+      z-index: 1;
+      transition: transform 0.3s ease;
+    }
+
+    .quote-inner:hover {
+      transform: translateZ(20px);
+    }
+
+    .quote-inner blockquote {
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      font-size: clamp(22px, 4vw, 36px);
+      line-height: 1.45;
+      color: var(--ivory);
+      margin-bottom: 24px;
+    }
+
+    .quote-inner cite {
+      font-family: 'Crimson Pro', serif;
+      font-size: 14px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--saffron-lt);
+    }
+
+    /* ── TIMELINE ── */
+    .timeline-wrap {
+      background: var(--ivory-dk);
+      padding: 80px 0;
+    }
+
+    .timeline-inner {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 0 32px;
+    }
+
+    .timeline-inner .section-label { margin-bottom: 8px; }
+    .timeline-inner h2 { font-family: 'Playfair Display', serif; font-size: clamp(28px,5vw,42px); font-weight: 700; color: var(--gunmetal); margin-bottom: 48px; }
+
+    .timeline {
+      border-left: 2px solid var(--saffron);
+      margin-left: 24px;
+      padding-left: 0;
+    }
+
+    .t-item {
+      position: relative;
+      margin-bottom: 40px;
+      padding-left: 40px;
+      transition: transform 0.3s ease;
+    }
+
+    .t-item:hover {
+      transform: translateX(8px);
+    }
+
+    .t-item::before {
+      content: '';
+      position: absolute;
+      left: -7px;
+      top: 6px;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--crimson);
+      border: 2px solid var(--ivory-dk);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .t-item:hover::before {
+      transform: scale(1.5);
+      box-shadow: 0 0 12px rgba(139,26,26,0.6);
+    }
+
+    .t-year {
+      font-family: 'Playfair Display', serif;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      color: var(--saffron);
+      margin-bottom: 4px;
+    }
+
+    .t-event {
+      font-family: 'Playfair Display', serif;
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--gunmetal);
+      margin-bottom: 6px;
+    }
+
+    .t-desc {
+      font-size: 17px;
+      color: #4A4030;
+      line-height: 1.65;
+    }
+
+    /* ── LEGACY GRID ── */
+    .legacy-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 24px;
+      margin-top: 40px;
+    }
+
+    .legacy-card {
+      background: white;
+      border-top: 4px solid var(--crimson);
+      padding: 28px 24px;
+      box-shadow: 0 2px 16px rgba(0,0,0,0.07);
+      transition: transform 0.4s ease, box-shadow 0.4s ease;
+      transform-style: preserve-3d;
+      perspective: 500px;
+      cursor: default;
+    }
+
+    .legacy-card:hover {
+      transform: translateY(-8px) rotateX(3deg);
+      box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+    }
+
+    .legacy-card .icon {
+      font-size: 32px;
+      margin-bottom: 14px;
+      display: inline-block;
+      transition: transform 0.3s ease;
+    }
+
+    .legacy-card:hover .icon {
+      transform: scale(1.2) rotate(-5deg);
+    }
+
+    .legacy-card h3 {
+      font-family: 'Playfair Display', serif;
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--gunmetal);
+      margin-bottom: 10px;
+    }
+
+    .legacy-card p {
+      font-size: 16px;
+      line-height: 1.65;
+      color: var(--ash);
+      margin-bottom: 0;
+    }
+
+    /* ── SECOND QUOTE ── */
+    .quote2 {
+      padding: 64px 32px;
+      max-width: 900px;
+      margin: 0 auto;
+      text-align: center;
+    }
+
+    .quote2 p {
+      font-family: 'IM Fell English', serif;
+      font-style: italic;
+      font-size: clamp(18px, 3vw, 26px);
+      color: var(--crimson);
+      line-height: 1.55;
+      border-top: 1px solid var(--saffron);
+      border-bottom: 1px solid var(--saffron);
+      padding: 32px 0;
+      margin-bottom: 12px;
+    }
+
+    .quote2 small {
+      font-size: 13px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--ash);
+    }
+
+    /* ── 3D FLAME COUNTER ── */
+    .flame-section {
+      background: var(--gunmetal);
+      padding: 60px 32px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .flame-section h3 {
+      font-family: 'Playfair Display', serif;
+      font-size: 18px;
+      color: var(--saffron-lt);
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      margin-bottom: 40px;
+    }
+
+    .flame-stats {
+      display: flex;
+      justify-content: center;
+      gap: 60px;
+      flex-wrap: wrap;
+    }
+
+    .stat-item {
+      text-align: center;
+      animation: count-up-anim 1s ease both;
+    }
+
+    .stat-num {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(48px, 8vw, 80px);
+      font-weight: 900;
+      color: var(--saffron-lt);
+      display: block;
+      line-height: 1;
+      text-shadow: 0 0 30px rgba(232,160,32,0.4);
+      animation: glow-text 3s ease-in-out infinite alternate;
+    }
+
+    @keyframes glow-text {
+      from { text-shadow: 0 0 20px rgba(232,160,32,0.3); }
+      to { text-shadow: 0 0 40px rgba(232,160,32,0.7), 0 0 80px rgba(139,26,26,0.3); }
+    }
+
+    .stat-label {
+      font-family: 'Crimson Pro', serif;
+      font-size: 14px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: rgba(245,240,228,0.55);
+      margin-top: 8px;
+      display: block;
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      background: var(--gunmetal);
+      color: rgba(245,240,228,0.55);
+      text-align: center;
+      padding: 40px 24px;
+      font-size: 14px;
+      letter-spacing: 0.06em;
+    }
+
+    footer strong {
+      color: var(--saffron-lt);
+    }
+
+    /* ── DIVIDER LINE ── */
+    .rule {
+      border: none;
+      border-top: 1px solid var(--saffron);
+      opacity: 0.35;
+      margin: 0 32px;
+    }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 768px) {
+      .hero-inner { flex-direction: column-reverse; gap: 32px; padding: 48px 20px 44px; }
+      .portrait-wrap { width: 220px; }
+      .portrait-frame { width: 200px; height: 240px; }
+      .hero::after { display: none; }
+    }
+
+    @media (max-width: 600px) {
+      .section { padding: 48px 20px; }
+      .timeline-inner { padding: 0 20px; }
+      .quote2 { padding: 48px 20px; }
+      .flame-stats { gap: 32px; }
+    }
+
+    /* ── INQUILAB ZINDABAD badge ── */
+    .badge-wrap {
+      display: flex;
+      justify-content: center;
+      margin-top: 48px;
+    }
+
+    .badge-3d {
+      background: linear-gradient(135deg, var(--crimson), #5C0A0A);
+      color: var(--ivory);
+      font-family: 'Playfair Display', serif;
+      font-size: 15px;
+      font-style: italic;
+      letter-spacing: 0.12em;
+      padding: 14px 32px;
+      border-radius: 4px;
+      box-shadow:
+        0 6px 0 #3A0505,
+        0 8px 20px rgba(139,26,26,0.4);
+      transform: perspective(300px) rotateX(8deg);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+      cursor: default;
+    }
+
+    .badge-3d:hover {
+      transform: perspective(300px) rotateX(2deg) translateY(-4px);
+      box-shadow:
+        0 10px 0 #3A0505,
+        0 14px 30px rgba(139,26,26,0.5);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.001ms !important;
+        transition-duration: 0.001ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Ambient floating particles -->
+  <canvas id="particles-canvas"></canvas>
+
+  <!-- HERO -->
+  <header class="hero">
+    <div class="hero-inner">
+      <div class="hero-text">
+        <p class="hero-eyebrow">Shaheed-e-Azam &nbsp;·&nbsp; Tribute</p>
+        <h1 class="hero-name">
+          Bhagat
+          <span>Singh</span>
+        </h1>
+        <p class="hero-tagline">
+          They may kill me, but they cannot kill my ideas. They can crush my body, but they will not be able to crush my spirit.
+        </p>
+        <p class="hero-dates">28 September 1907 &nbsp;—&nbsp; 23 March 1931</p>
+      </div>
+
+      <!-- PORTRAIT OF BHAGAT SINGH (SVG illustration) -->
+      <div class="portrait-wrap">
+        <div class="portrait-frame">
+          <div class="portrait-ring"></div>
+          <img
+            class="portrait-photo"
+            src="https://upload.wikimedia.org/wikipedia/commons/thumb/5/57/Portrait_photograph_of_Bhagat_Singh%2C_1929.jpg/400px-Portrait_photograph_of_Bhagat_Singh%2C_1929.jpg"
+            alt="Bhagat Singh — iconic 1929 portrait photograph"
+            onerror="this.onerror=null; this.src='https://commons.wikimedia.org/wiki/Special:FilePath/Portrait_photograph_of_Bhagat_Singh,_1929.jpg?width=400';"
+          />
+          <div class="portrait-corners"></div>
+        </div>
+        <p class="portrait-caption">Shaheed Bhagat Singh · 1907–1931</p>
+      </div>
+    </div>
+  </header>
+  <div class="torn"></div>
+
+  <!-- ABOUT -->
+  <section>
+    <div class="section reveal">
+      <p class="section-label">Who He Was</p>
+      <h2>A Revolutionary Who <em>Refused to Bow</em></h2>
+      <p>
+        Bhagat Singh was born on 28 September 1907 in Lyallpur, Punjab (present-day Pakistan). From a family steeped in the spirit of resistance — his father Kishan Singh and uncle Ajit Singh were both imprisoned for anti-colonial activities — Bhagat Singh absorbed the fire of revolt almost by birth.
+      </p>
+      <p>
+        While still a teenager, he witnessed the aftermath of the Jallianwala Bagh massacre of 1919, an act of colonial brutality that crystallised his resolve. He became one of the youngest and most fearless voices of India's independence struggle, driven not merely by nationalism, but by a deeply held socialist belief in equality and human dignity.
+      </p>
+      <p>
+        At just 23 years old, he walked to the gallows singing, becoming an immortal symbol of courage for generations that followed.
+      </p>
+    </div>
+  </section>
+
+  <hr class="rule">
+
+  <!-- QUOTE 1 -->
+  <div class="quote-block">
+    <div class="torn-up"></div>
+    <div class="quote-inner reveal">
+      <blockquote>
+        "Lovers, Lunatics and Poets are made of the same stuff."
+      </blockquote>
+      <cite>— Bhagat Singh, Prison Diary</cite>
+    </div>
+    <div class="torn"></div>
+  </div>
+
+  <!-- TIMELINE -->
+  <div class="timeline-wrap">
+    <div class="timeline-inner">
+      <p class="section-label reveal">A Life Lived in Defiance</p>
+      <h2 class="reveal">Milestones of a Martyr</h2>
+      <div class="timeline">
+
+        <div class="t-item reveal">
+          <p class="t-year">1907</p>
+          <p class="t-event">Born in Lyallpur, Punjab</p>
+          <p class="t-desc">Into a family of freedom fighters; his very cradle was rocked in the shadow of resistance against the British Raj.</p>
+        </div>
+
+        <div class="t-item reveal">
+          <p class="t-year">1919</p>
+          <p class="t-event">Jallianwala Bagh Massacre</p>
+          <p class="t-desc">At twelve, he walked miles to Amritsar and collected blood-soaked soil from the massacre site — an oath sealed without words.</p>
+        </div>
+
+        <div class="t-item reveal">
+          <p class="t-year">1926</p>
+          <p class="t-event">Naujawan Bharat Sabha</p>
+          <p class="t-desc">Founded the Youth Society for India to organise workers, peasants and students against imperialism and communal division.</p>
+        </div>
+
+        <div class="t-item reveal">
+          <p class="t-year">1928</p>
+          <p class="t-event">Assassination of Saunders</p>
+          <p class="t-desc">In retaliation for the brutal lathi-charge that killed Lala Lajpat Rai, Singh and comrades shot British officer J.P. Saunders — a direct act of retributive justice.</p>
+        </div>
+
+        <div class="t-item reveal">
+          <p class="t-year">1929</p>
+          <p class="t-event">Assembly Bombing</p>
+          <p class="t-desc">Threw low-intensity smoke bombs in the Central Legislative Assembly alongside Batukeshwar Dutt — deliberately not to kill, but to "make the deaf hear." Both courted arrest with pride.</p>
+        </div>
+
+        <div class="t-item reveal">
+          <p class="t-year">1929–31</p>
+          <p class="t-event">116-Day Hunger Strike</p>
+          <p class="t-desc">Demanded equal rights for political prisoners. Became a rallying point for the nation, forcing the colonial government into an unprecedented corner.</p>
+        </div>
+
+        <div class="t-item reveal">
+          <p class="t-year">23 March 1931</p>
+          <p class="t-event">Martyrdom — Lahore Central Jail</p>
+          <p class="t-desc">Hanged at 19 years and 7 months ahead of schedule, before sunrise, to deny the public a final farewell. He smiled. India wept. History remembered.</p>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- FLAME STATS -->
+  <div class="flame-section">
+    <h3>A Legacy Measured in Eternity</h3>
+    <div class="flame-stats">
+      <div class="stat-item reveal">
+        <span class="stat-num" data-target="23">0</span>
+        <span class="stat-label">Years Old at Martyrdom</span>
+      </div>
+      <div class="stat-item reveal">
+        <span class="stat-num" data-target="116">0</span>
+        <span class="stat-label">Days of Hunger Strike</span>
+      </div>
+      <div class="stat-item reveal">
+        <span class="stat-num" data-target="90">0</span>
+        <span class="stat-label">Years of Inspiration</span>
+      </div>
+    </div>
+    <div class="badge-wrap reveal">
+      <div class="badge-3d">✊ Inquilab Zindabad — Long Live Revolution</div>
+    </div>
+  </div>
+
+  <!-- SECOND QUOTE -->
+  <div class="quote2 reveal">
+    <p>"If the deaf are to hear, the sound has to be very loud. When we dropped the bomb, it was not to kill anyone. It was to make the deaf hear."</p>
+    <small>— Bhagat Singh, Statement in the Sessions Court, 1929</small>
+  </div>
+
+  <!-- LEGACY -->
+  <hr class="rule">
+  <section>
+    <div class="section reveal" style="padding-top: 40px;">
+      <p class="section-label">What He Left Behind</p>
+      <h2>The <em>Enduring Legacy</em> of a Young Lion</h2>
+      <p>Bhagat Singh was not just a revolutionary — he was a reader, a writer, a thinker. He read Lenin and Marx in prison. He wrote essays on religion and rationalism. He challenged the idea that freedom meant merely replacing a white ruler with a brown one. His legacy lives in every call for justice, equity, and human dignity.</p>
+      <div class="legacy-grid">
+        <div class="legacy-card reveal">
+          <div class="icon">✊</div>
+          <h3>Revolutionary Courage</h3>
+          <p>Defied the world's most powerful empire as a teenager, redefining what bravery looks like in the face of certain death.</p>
+        </div>
+        <div class="legacy-card reveal">
+          <div class="icon">📖</div>
+          <h3>Intellectual Depth</h3>
+          <p>His essay "Why I Am an Atheist" remains a landmark of rational thought, proving revolution and philosophy are inseparable companions.</p>
+        </div>
+        <div class="legacy-card reveal">
+          <div class="icon">⚖️</div>
+          <h3>Social Justice</h3>
+          <p>He dreamt of an India free not just from colonialism, but from caste, class, and communal hatred — a vision still worth fighting for.</p>
+        </div>
+        <div class="legacy-card reveal">
+          <div class="icon">🔥</div>
+          <h3>Undying Inspiration</h3>
+          <p>Decades on, his face is painted on walls, his name invoked in protest — Bhagat Singh refused to stay dead.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <p>In eternal honour of <strong>Shaheed Bhagat Singh</strong> &nbsp;·&nbsp; <em>Inquilab Zindabad</em></p>
+    <p style="margin-top:8px; font-size:12px;">28 Sep 1907 – 23 Mar 1931 &nbsp;·&nbsp; A tribute page</p>
+  </footer>
+
+  <script>
+    // ── AMBIENT PARTICLES ──
+    const canvas = document.getElementById('particles-canvas');
+    const ctx = canvas.getContext('2d');
+    let particles = [];
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    resizeCanvas();
+    window.addEventListener('resize', resizeCanvas);
+
+    class Particle {
+      constructor() { this.reset(); }
+      reset() {
+        this.x = Math.random() * canvas.width;
+        this.y = Math.random() * canvas.height;
+        this.size = Math.random() * 2.5 + 0.5;
+        this.speedX = (Math.random() - 0.5) * 0.4;
+        this.speedY = -Math.random() * 0.6 - 0.1;
+        this.opacity = Math.random() * 0.6 + 0.1;
+        this.color = Math.random() > 0.5 ? '#D4840A' : '#8B1A1A';
+        this.life = 1;
+        this.decay = Math.random() * 0.003 + 0.001;
+      }
+      update() {
+        this.x += this.speedX;
+        this.y += this.speedY;
+        this.life -= this.decay;
+        if (this.life <= 0 || this.y < -10) this.reset();
+      }
+      draw() {
+        ctx.save();
+        ctx.globalAlpha = this.opacity * this.life;
+        ctx.fillStyle = this.color;
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+
+    for (let i = 0; i < 80; i++) {
+      const p = new Particle();
+      p.y = Math.random() * canvas.height; // pre-distribute
+      particles.push(p);
+    }
+
+    function animateParticles() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      particles.forEach(p => { p.update(); p.draw(); });
+      requestAnimationFrame(animateParticles);
+    }
+    animateParticles();
+
+    // ── SCROLL REVEAL ──
+    const revealEls = document.querySelectorAll('.reveal');
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry, i) => {
+        if (entry.isIntersecting) {
+          setTimeout(() => entry.target.classList.add('visible'), i * 80);
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12 });
+    revealEls.forEach(el => observer.observe(el));
+
+    // ── COUNTER ANIMATION ──
+    function animateCounter(el) {
+      const target = parseInt(el.dataset.target);
+      let current = 0;
+      const step = target / 60;
+      const timer = setInterval(() => {
+        current = Math.min(current + step, target);
+        el.textContent = Math.floor(current);
+        if (current >= target) {
+          el.textContent = target;
+          clearInterval(timer);
+        }
+      }, 20);
+    }
+
+    const counterObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          animateCounter(entry.target);
+          counterObserver.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.5 });
+
+    document.querySelectorAll('.stat-num').forEach(el => counterObserver.observe(el));
+
+    // ── HERO 3D TILT ON MOUSE MOVE ──
+    const portraitWrap = document.querySelector('.portrait-wrap');
+    const hero = document.querySelector('.hero');
+    hero.addEventListener('mousemove', (e) => {
+      const rect = hero.getBoundingClientRect();
+      const x = (e.clientX - rect.left) / rect.width - 0.5;
+      const y = (e.clientY - rect.top) / rect.height - 0.5;
+      if (portraitWrap) {
+        portraitWrap.style.transform = `
+          perspective(800px)
+          rotateY(${x * 14}deg)
+          rotateX(${-y * 8}deg)
+          translateZ(20px)
+        `;
+      }
+    });
+    hero.addEventListener('mouseleave', () => {
+      if (portraitWrap) {
+        portraitWrap.style.transform = '';
+      }
+    });
+  </script>
+</body>
+</html>

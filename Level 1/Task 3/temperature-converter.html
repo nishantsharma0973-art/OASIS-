@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Temperature Converter</title>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+    }
+
+    html { min-height: 100%; }
+
+    body {
+      min-height: 100vh;
+      font-family: 'Outfit', sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem 1rem;
+      color: #fff;
+      position: relative;
+      isolation: isolate;
+      /* FIX 1: safe-area insets for iPhone notch / home bar */
+      padding-bottom: calc(2rem + env(safe-area-inset-bottom));
+      padding-left: calc(1rem + env(safe-area-inset-left));
+      padding-right: calc(1rem + env(safe-area-inset-right));
+    }
+
+    /* Fixed gradient — pseudo-element avoids iOS background-attachment:fixed bug */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      background: linear-gradient(135deg,
+        #1a0533 0%, #3d1055 20%, #7b2d6e 45%,
+        #c0504a 70%, #e8863a 88%, #f5c842 100%
+      );
+    }
+
+    /* Orb 1 — via pseudo-element */
+    body::after {
+      content: '';
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(80px);
+      pointer-events: none;
+      z-index: -1;
+      width: 350px; height: 350px;
+      background: rgba(120,40,180,0.3);
+      bottom: -80px; left: -80px;
+    }
+
+    /* Orb 2 — via div so body::before stays as gradient */
+    .orb {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(80px);
+      pointer-events: none;
+      z-index: -1;
+      width: 420px; height: 420px;
+      background: rgba(255,120,80,0.25);
+      top: -100px; right: -100px;
+    }
+
+    header, .card, footer { position: relative; z-index: 1; }
+
+    header { text-align: center; margin-bottom: 2rem; }
+
+    .eyebrow {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.68rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.6);
+      margin-bottom: 0.5rem;
+    }
+
+    h1 {
+      font-size: clamp(2rem, 6vw, 3.2rem);
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      line-height: 1.05;
+      background: linear-gradient(135deg, #fff 30%, #ffd580 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .subtitle {
+      margin-top: 0.5rem;
+      color: rgba(255,255,255,0.55);
+      font-size: 0.9rem;
+      font-weight: 400;
+      letter-spacing: 0.05em;
+    }
+
+    .card {
+      background: rgba(255,255,255,0.1);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border: 1px solid rgba(255,255,255,0.22);
+      border-radius: 20px;
+      padding: 2rem;
+      width: 100%;
+      max-width: 460px;
+      box-shadow: 0 8px 40px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.25);
+    }
+
+    .input-group {
+      display: flex;
+      gap: 0.75rem;
+      /* FIX 2: flex-wrap so select doesn't overflow on very small screens */
+      flex-wrap: wrap;
+      align-items: flex-start;
+      margin-bottom: 1.2rem;
+    }
+
+    .input-wrap {
+      flex: 1;
+      min-width: 140px; /* FIX 2 cont: minimum width before wrapping */
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    .unit-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      flex-shrink: 0;
+    }
+
+    label {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: rgba(255,255,255,0.6);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    input[type="number"], select {
+      background: rgba(0,0,0,0.25);
+      border: 1px solid rgba(255,255,255,0.18);
+      border-radius: 12px;
+      color: #fff;
+      outline: none;
+      transition: border-color 0.18s, box-shadow 0.18s;
+    }
+
+    input[type="number"] {
+      width: 100%;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 1.4rem;
+      font-weight: 700;
+      padding: 0.7rem 1rem;
+      /* FIX 3: prevent iOS auto-zoom on focus (font-size must be >= 16px equivalent) */
+      font-size: max(1rem, 16px);
+      -moz-appearance: textfield;
+    }
+
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; }
+
+    input[type="number"]::placeholder { color: rgba(255,255,255,0.28); }
+
+    input[type="number"]:focus,
+    select:focus {
+      border-color: rgba(255,200,100,0.7);
+      box-shadow: 0 0 0 3px rgba(255,180,60,0.18);
+    }
+
+    input[type="number"].invalid {
+      border-color: rgba(255,100,100,0.8);
+      box-shadow: 0 0 0 3px rgba(255,80,80,0.15);
+    }
+
+    .error-msg {
+      font-size: 0.74rem;
+      color: #ffb3b3;
+      min-height: 1.1rem;
+      font-weight: 500;
+      /* FIX 4: role=alert announced by screen readers */
+    }
+
+    select {
+      font-family: 'Outfit', sans-serif;
+      font-size: 0.95rem;
+      font-weight: 500;
+      padding: 0.7rem 2.2rem 0.7rem 0.9rem;
+      cursor: pointer;
+      appearance: none;
+      -webkit-appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none'%3E%3Cpath d='M1 1l5 5 5-5' stroke='rgba(255,255,255,0.5)' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 0.8rem center;
+      background-color: rgba(0,0,0,0.25);
+    }
+
+    select option { background: #3d1055; color: #fff; }
+
+    #convertBtn {
+      width: 100%;
+      padding: 0.9rem;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #ff8c42 0%, #e8405a 100%);
+      color: #fff;
+      font-family: 'Outfit', sans-serif;
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      transition: opacity 0.15s, transform 0.1s, box-shadow 0.15s;
+      box-shadow: 0 4px 20px rgba(232,64,90,0.4);
+      /* FIX 5: touch target minimum 44px for accessibility */
+      min-height: 44px;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    #convertBtn:hover { opacity: 0.9; box-shadow: 0 6px 28px rgba(232,64,90,0.55); }
+    #convertBtn:active { transform: scale(0.98); }
+
+    /* FIX 5 cont: keyboard focus ring */
+    #convertBtn:focus-visible {
+      outline: 3px solid #ffd44f;
+      outline-offset: 3px;
+    }
+
+    .results {
+      margin-top: 1.4rem;
+      display: none;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+    .results.visible {
+      display: flex;
+      animation: fadeUp 0.3s cubic-bezier(.22,.68,0,1.2);
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(10px) scale(0.98); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .divider {
+      height: 1px;
+      background: rgba(255,255,255,0.15);
+      margin-bottom: 0.2rem;
+    }
+
+    .result-card {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.85rem 1.1rem;
+      border-radius: 12px;
+      border: 1px solid rgba(255,255,255,0.12);
+      background: rgba(0,0,0,0.18);
+      transition: transform 0.15s;
+    }
+
+    .result-card:hover { transform: translateX(3px); }
+
+    .result-card[data-unit="C"]:not(.source) { border-color: rgba(80,200,255,0.3); background: rgba(80,200,255,0.08); }
+    .result-card[data-unit="F"]:not(.source) { border-color: rgba(255,140,60,0.35); background: rgba(255,140,60,0.08); }
+    .result-card[data-unit="K"]:not(.source) { border-color: rgba(180,100,255,0.35); background: rgba(180,100,255,0.08); }
+
+    .result-card.source {
+      border-color: rgba(255,210,80,0.7);
+      background: rgba(255,180,40,0.15);
+      box-shadow: 0 0 16px rgba(255,180,40,0.2);
+    }
+
+    .result-label {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: rgba(255,255,255,0.55);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .unit-badge {
+      display: inline-block;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.65rem;
+      padding: 0.15rem 0.45rem;
+      border-radius: 5px;
+      background: rgba(255,255,255,0.12);
+      color: rgba(255,255,255,0.7);
+    }
+
+    .source .unit-badge { background: rgba(255,210,80,0.3); color: #ffd44f; }
+
+    .result-value {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .result-card[data-unit="C"]:not(.source) .result-value { color: #7ddeff; }
+    .result-card[data-unit="F"]:not(.source) .result-value { color: #ffb36b; }
+    .result-card[data-unit="K"]:not(.source) .result-value { color: #d4aaff; }
+    .result-card.source .result-value { color: #ffd44f; }
+
+    footer {
+      margin-top: 1.6rem;
+      font-size: 0.75rem;
+      color: rgba(255,255,255,0.35);
+      text-align: center;
+      letter-spacing: 0.03em;
+    }
+  </style>
+</head>
+<body>
+<div class="orb" aria-hidden="true"></div>
+
+<header>
+  <p class="eyebrow">⚡ Unit Converter</p>
+  <h1>Temperature</h1>
+  <p class="subtitle">Celsius · Fahrenheit · Kelvin</p>
+</header>
+
+<div class="card">
+  <div class="input-group">
+    <div class="input-wrap">
+      <label for="tempInput">Enter value</label>
+      <input type="number" id="tempInput" placeholder="e.g. 100" step="any"
+             autocomplete="off" inputmode="decimal" />
+      <!-- FIX 4: role=alert so screen readers announce errors immediately -->
+      <p class="error-msg" id="errorMsg" role="alert" aria-live="assertive"></p>
+    </div>
+    <div class="unit-wrap">
+      <label for="unitSelect">From unit</label>
+      <select id="unitSelect">
+        <option value="C">°C — Celsius</option>
+        <option value="F">°F — Fahrenheit</option>
+        <option value="K">K — Kelvin</option>
+      </select>
+    </div>
+  </div>
+
+  <button id="convertBtn" aria-label="Convert temperature">Convert →</button>
+
+  <div class="results" id="results" aria-live="polite">
+    <div class="divider"></div>
+    <div class="result-card" id="res-C" data-unit="C">
+      <span class="result-label">Celsius <span class="unit-badge">°C</span></span>
+      <span class="result-value" id="val-C">—</span>
+    </div>
+    <div class="result-card" id="res-F" data-unit="F">
+      <span class="result-label">Fahrenheit <span class="unit-badge">°F</span></span>
+      <span class="result-value" id="val-F">—</span>
+    </div>
+    <div class="result-card" id="res-K" data-unit="K">
+      <span class="result-label">Kelvin <span class="unit-badge">K</span></span>
+      <span class="result-value" id="val-K">—</span>
+    </div>
+  </div>
+</div>
+
+<footer>Type a temperature and press Convert (or hit Enter)</footer>
+
+<script>
+  const inputEl  = document.getElementById('tempInput');
+  const selectEl = document.getElementById('unitSelect');
+  const btn      = document.getElementById('convertBtn');
+  const results  = document.getElementById('results');
+  const errorMsg = document.getElementById('errorMsg');
+
+  function toCelsius(val, unit) {
+    if (unit === 'C') return val;
+    if (unit === 'F') return (val - 32) * 5 / 9;
+    if (unit === 'K') return val - 273.15;
+  }
+
+  function fmt(n) {
+    const rounded = Math.round(n * 10000) / 10000;
+    return parseFloat(rounded.toFixed(4)).toFixed(2);
+  }
+
+  function setError(msg) {
+    errorMsg.textContent = msg;
+    inputEl.classList.add('invalid');
+    inputEl.setAttribute('aria-invalid', 'true');
+    results.classList.remove('visible');
+  }
+
+  function clearError() {
+    errorMsg.textContent = '';
+    inputEl.classList.remove('invalid');
+    inputEl.removeAttribute('aria-invalid');
+  }
+
+  function convert() {
+    const raw  = inputEl.value.trim();
+    const unit = selectEl.value;
+
+    // FIX: also reject empty-string edge case that Number('') === 0 would pass
+    if (raw === '') { setError('Please enter a temperature value.'); return; }
+    if (isNaN(Number(raw))) { setError('Please enter a valid number.'); return; }
+
+    const val = parseFloat(raw);
+
+    if (unit === 'K' && val < 0) {
+      setError('Kelvin cannot be negative (min is 0 K).');
+      return;
+    }
+
+    const celsius = toCelsius(val, unit);
+
+    if (celsius < -273.15) {
+      setError('Below absolute zero — not physically possible.');
+      return;
+    }
+
+    clearError();
+
+    const C = celsius;
+    const F = C * 9 / 5 + 32;
+    const K = C + 273.15;
+
+    document.getElementById('val-C').textContent = fmt(C) + ' °C';
+    document.getElementById('val-F').textContent = fmt(F) + ' °F';
+    document.getElementById('val-K').textContent = fmt(K) + ' K';
+
+    ['C', 'F', 'K'].forEach(u => {
+      document.getElementById('res-' + u).classList.toggle('source', u === unit);
+    });
+
+    results.classList.remove('visible');
+    void results.offsetWidth;
+    results.classList.add('visible');
+  }
+
+  btn.addEventListener('click', convert);
+  inputEl.addEventListener('keydown', e => { if (e.key === 'Enter') convert(); });
+  inputEl.addEventListener('input', () => {
+    if (inputEl.classList.contains('invalid')) clearError();
+  });
+</script>
+</body>
+</html>
